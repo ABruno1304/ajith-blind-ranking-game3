@@ -1,116 +1,166 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="UTF-8">
-    <title>Ajith Blind Ranking</title>
-    <style>
-        body {
-            font-family: Arial;
-            text-align: center;
-            background-color: #111;
-            color: white;
-        }
+<meta charset="UTF-8">
+<title>Ajith Blind Ranking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        .ranking-board {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 10px;
-            margin: 20px;
-        }
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: white;
+    text-align: center;
+}
 
-        .slot {
-            border: 2px solid white;
-            padding: 15px;
-            min-height: 50px;
-        }
+h1 {
+    margin-top: 15px;
+}
 
-        .movie-box {
-            font-size: 24px;
-            margin: 30px;
-        }
+#rankingBoard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+}
 
-        button {
-            padding: 10px 15px;
-            margin: 5px;
-            font-size: 16px;
-            cursor: pointer;
-        }
+.slot {
+    border: 2px solid white;
+    padding: 20px;
+    font-size: 18px;
+    min-height: 60px;
+    border-radius: 10px;
+}
 
-        button:disabled {
-            background-color: gray;
-            cursor: not-allowed;
-        }
-    </style>
+#currentMovie {
+    font-size: 22px;
+    margin: 20px;
+    padding: 10px;
+}
+
+#buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    padding: 15px;
+}
+
+button {
+    padding: 20px;
+    font-size: 20px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+}
+
+button:disabled {
+    background: gray;
+    color: white;
+}
+
+#playAgain {
+    margin: 20px;
+    padding: 15px 25px;
+    font-size: 18px;
+    display: none;
+}
+</style>
 </head>
+
 <body>
 
-<h1>Blind Rank Ajith Movies</h1>
+<h1>Blind Rank Ajith Movies 🎬</h1>
 
-<div class="ranking-board" id="rankingBoard"></div>
+<div id="rankingBoard"></div>
 
-<div class="movie-box" id="currentMovie"></div>
+<div id="currentMovie"></div>
 
 <div id="buttons"></div>
 
+<button id="playAgain" onclick="startGame()">Play Again 🔄</button>
+
 <script>
-    const movies = [
-        "Mankatha",
-        "Vedalam",
-        "Viswasam",
-        "Billa",
-        "Yennai Arindhaal",
-        "Valimai",
-        "Aarambam",
-        "Varalaru",
-        "Thunivu",
-        "Veeram"
-    ];
 
-    let shuffled = movies.sort(() => Math.random() - 0.5);
-    let index = 0;
-    let used = {};
+const allMovies = [
+"Mankatha","Vedalam","Viswasam","Billa","Yennai Arindhaal",
+"Valimai","Aarambam","Varalaru","Thunivu","Veeram",
+"Dheena","Citizen","Red","Attahasam","Ji",
+"Kireedam","Aegan","Arrambam","Vivegam","Nerkonda Paarvai",
+"Kadhal Mannan","Amaravathi","Unnai Thedi","Aval Varuvala",
+"Villain","Anjaneya","Paramasivan","Thodarum","Raja","Ullasam"
+];
 
-    const board = document.getElementById("rankingBoard");
-    const movieBox = document.getElementById("currentMovie");
-    const buttons = document.getElementById("buttons");
+let selectedMovies = [];
+let currentIndex = 0;
+let usedPositions = {};
 
+const board = document.getElementById("rankingBoard");
+const movieBox = document.getElementById("currentMovie");
+const buttonsDiv = document.getElementById("buttons");
+const playAgainBtn = document.getElementById("playAgain");
+
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+function startGame() {
+    board.innerHTML = "";
+    buttonsDiv.innerHTML = "";
+    movieBox.innerHTML = "";
+    playAgainBtn.style.display = "none";
+
+    usedPositions = {};
+    currentIndex = 0;
+
+    selectedMovies = shuffle([...allMovies]).slice(0,10);
+
+    // Create ranking slots
     for (let i = 1; i <= 10; i++) {
         let div = document.createElement("div");
         div.className = "slot";
         div.id = "slot-" + i;
-        div.innerHTML = "<strong>" + i + "</strong><br>";
+        div.innerHTML = "<strong>" + i + "</strong>";
         board.appendChild(div);
+    }
 
+    // Create buttons
+    for (let i = 1; i <= 10; i++) {
         let btn = document.createElement("button");
         btn.innerText = i;
         btn.id = "btn-" + i;
-        btn.onclick = () => place(i);
-        buttons.appendChild(btn);
-    }
-
-    function showMovie() {
-        if (index >= shuffled.length) {
-            movieBox.innerHTML = "Ranking Complete!";
-            buttons.style.display = "none";
-            return;
-        }
-        movieBox.innerHTML = shuffled[index];
-    }
-
-    function place(position) {
-        if (used[position]) return;
-
-        document.getElementById("slot-" + position).innerHTML =
-            "<strong>" + position + "</strong><br>" + shuffled[index];
-
-        used[position] = true;
-        document.getElementById("btn-" + position).disabled = true;
-
-        index++;
-        showMovie();
+        btn.onclick = () => placeMovie(i);
+        buttonsDiv.appendChild(btn);
     }
 
     showMovie();
+}
+
+function showMovie() {
+    if (currentIndex >= selectedMovies.length) {
+        movieBox.innerHTML = "✅ Ranking Complete!";
+        buttonsDiv.style.display = "none";
+        playAgainBtn.style.display = "inline-block";
+        return;
+    }
+    movieBox.innerHTML = selectedMovies[currentIndex];
+}
+
+function placeMovie(position) {
+    if (usedPositions[position]) return;
+
+    document.getElementById("slot-" + position).innerHTML =
+        "<strong>" + position + "</strong><br>" + selectedMovies[currentIndex];
+
+    usedPositions[position] = true;
+    document.getElementById("btn-" + position).disabled = true;
+
+    currentIndex++;
+    showMovie();
+}
+
+startGame();
+
 </script>
 
 </body>
